@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" role="img" aria-label="HappWiFi • Android 12+">
+<defs>
+<linearGradient id="sky" x2="1" y2=".3"><stop stop-color="#0b1624"/><stop offset="1" stop-color="#12646b"/></linearGradient>
+<linearGradient id="mist"><stop stop-color="#101e30"/><stop offset="1" stop-color="#101e30" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0l-14 40h7l-14 28h10l-15 32h52L11 68h10L7 40h7z"/>
+</defs>
+<rect width="1120" height="300" fill="url(#sky)"/>
+<circle cx="912" cy="83" r="63" fill="#d9fff6" opacity=".09"/><circle cx="912" cy="83" r="38" fill="#d4fff2"/>
+<path stroke="#bceadf" stroke-linecap="round" stroke-width="3" d="M728 38h0M663 83h0M804 33h0M981 37h0M1033 91h0M762 81h0M627 47h0M1095 32h0M570 126h0"/>
+<path fill="#345b70" d="M0 260L422 212 515 230 702 96 815 175 851 131 932 169 1050 94 1120 151V300H0Z"/>
+<path fill="#22425b" d="M0 250L525 232 648 148 831 220 995 142 1120 214V300H0Z"/>
+<g fill="#183649"><use href="#pine" x="735" y="156"/><use href="#pine" x="621" y="171"/><use href="#pine" x="978" y="146"/><use href="#pine" x="1008" y="134"/></g>
+<path fill="#152e41" d="M0 260L544 225 712 261 851 218 1120 182V300H0Z"/>
+<path fill="#759fa8" d="M793 188l40-39 40 39v50h-80z"/><path fill="#375667" d="M873 188h70v50h-70z"/>
+<path fill="#0c2032" d="M778 191l55-54h70l55 54h-90l-35-36-36 36Z"/>
+<path fill="#ffda9d" d="M808 198h17v24h-17zM888 198h17v24h-17zM909 198h17v24h-17z"/>
+<path fill="#101e30" d="M840 199h19v42h-19zM0 263L381 240 592 273 820 236 939 236 1120 258V300H0Z"/>
+<path fill="#295061" d="M840 236h19l48 30-45 34h-71l83-36z"/>
+<g fill="#101e30"><use href="#pine" transform="translate(1040 94) scale(1.7)"/><use href="#pine" transform="translate(690 139) scale(1.35)"/></g>
+<path fill="url(#mist)" d="M0 0h700v300H0z"/>
+<g font-family="Arial,sans-serif"><text x="64" y="76" font-size="18" letter-spacing="4" fill="#87f1cd">ANDROID 12+   /   1.0</text><text x="60" y="165" font-size="80" fill="white" font-weight="700">HappWiFi</text><text x="64" y="219" font-size="26" fill="#cfe2ec">Управление HAPP по сети Wi-Fi</text></g></svg>
