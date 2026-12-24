@@ -1,49 +1,56 @@
-![HappWiFi для Android 12+](docs/horizon.svg)
+![HappWiFi for Android 12 and later](docs/horizon.svg)
 
 # HappWiFi
 
-HappWiFi отключает VPN в HAPP, когда телефон подключается к домашнему Wi-Fi. В мобильной сети и других сетях Wi-Fi приложение включает VPN. Удобно, если дома маршрутизацией уже занимается роутер.
+HappWiFi turns HAPP VPN off when you join your home Wi-Fi and back on when you switch to mobile data or another Wi-Fi network. This is useful if your home router already handles VPN traffic.
 
-**[Скачать HappWiFi 1.0 для Android](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.0.apk)** · [Сообщить о проблеме](https://github.com/IgnatBrx/HappWiFi/issues)
+You need Android 12 or later and [HAPP](https://happ.info/) with a working connection. Keep your subscription and server settings in HAPP. HappWiFi is an independent project and requires no root access, Shizuku or MacroDroid.
 
-Понадобятся Android 12 или новее и отдельно установленный [HAPP](https://happ.info/ru). Подписка и выбор сервера остаются в HAPP. Root, Shizuku и MacroDroid не требуются. HappWiFi — независимый проект.
+## Downloads
 
-## Первая настройка
+| Build | Interface | Installation |
+| --- | --- | --- |
+| [1.1 preview APK](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.1-preview.apk) | English and Russian, selected automatically by Android | Installs separately with its own settings |
+| [1.0 APK](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.0.apk) | Russian | Previous release |
 
-1. Подключитесь к домашнему Wi-Fi и вручную включите VPN в HAPP.
-2. Установите APK. Откройте **Домашние сети** и нажмите **+ Текущая** или введите имена вручную, по одному в строке. Добавьте оба диапазона роутера, если имена разные.
-3. Подтвердите, что используете только HAPP. Нажмите **Проверить отключение HAPP**. Проверка действительно отключает VPN. Дождитесь результата, это займёт около 10 секунд.
-4. Нажмите **Включить автоматику**. Android требует точную геолокацию для чтения имени сети. Включите геолокацию телефона, разрешите точное местоположение при использовании приложения и при необходимости снова нажмите кнопку запуска.
-5. Перейдите на мобильную сеть, затем вернитесь к домашней. В **Журнале событий** проверьте команды и фактическое состояние VPN.
+**Turn off automation in the old app before using the preview.** Both apps have the same launcher name. Open the preview directly from the installer. You can recognize it by the single automation button and the Home networks row. The preview uses a separate package and a temporary signing key.
 
-При обновлении с 0.4 установите APK поверх старой версии и включите автоматику заново. Сохранённые сети остаются на устройстве.
+## Set up version 1.1
 
-## Правила
+1. Connect to your home Wi-Fi and turn on the VPN manually in HAPP.
+2. Open **Home networks**. Tap **+ Current** or type one Wi-Fi name per line. If your router uses different names for each band, add both. Tap **Save**.
+3. Tap **Turn on**. On first use, confirm the HAPP test only if HAPP is your only VPN. **The test disconnects your VPN and leaves it off.** Wait about 10 seconds for the result.
+4. Tap **Turn on** again. Enable location services and grant precise location access while using the app so Android can provide the Wi-Fi name. Tap **Turn on** again if prompted.
+5. Check that the top-right badge says **On**. Switch to mobile data and back to home Wi-Fi. Press and hold the VPN status card to review the event log.
 
-| Событие | Действие по умолчанию |
+The badge shows whether automation is running. The card shows the VPN state reported by Android. Tap **Turn off** to stop automation before editing networks.
+
+## Network rules
+
+| Network change | Default behavior |
 | --- | --- |
-| Подключение к домашней сети | Выключить VPN через 2,5 с |
-| Выход из дома на мобильную сеть или другой Wi-Fi | Включить VPN через 5 с |
-| Переключение между домашними сетями | Оставить текущее состояние |
-| Нет сети или имя Wi-Fi недоступно | Не отправлять команду |
+| Join a saved home network | Turn VPN off after 2.5 seconds |
+| Switch to mobile data or another Wi-Fi network outside the home list | Turn VPN on after 5 seconds |
+| Switch between saved home networks | Keep the current VPN state |
+| Lose connectivity or encounter an unreadable Wi-Fi name | Send no command |
 
-Обе задержки регулируются от 1 до 30 секунд. Для изменения правил остановите автоматику. Ручное переключение сохраняется до смены зоны или повторного запуска контроля. Если состояние VPN не изменилось за 12 секунд после команды, автоматика останавливается. Безусловных повторов нет.
+A manual change stays in effect until you cross the home network boundary or restart automation. If the VPN state does not change within 12 seconds of a command, automation stops to avoid repeated toggles.
 
-## Ограничения
+## Limits and privacy
 
-- Сеть определяется по точному имени SSID. Чужая сеть с тем же именем тоже будет считаться домашней. Не добавляйте общедоступные имена.
-- Android показывает общее состояние VPN. Используйте один VPN-клиент. Если HAPP исключает приложения из VPN, оставьте HappWiFi в туннеле.
-- Во время задержки трафик может идти напрямую. Приложение не обеспечивает непрерывную защиту и не проверяет доступность серверов.
-- После перезагрузки, обновления или принудительной остановки снова включите автоматику. Если телефон выгружает службу, проверьте разрешение на фоновую работу.
-- Управление использует неофициальную команду виджета. Поведение может меняться с версией HAPP. Предыдущая сборка проверена на HAPP 4.13.0 с пакетом `su.happ.proxyutility`, в том числе при заблокированном экране. Для `com.happproxy` также предусмотрен тест. Подход описан в [AutoVPN Trigger](https://github.com/pathetixx/autovpn-trigger).
+- **Only save trusted, distinctive network names.** Matching uses the exact, case-sensitive Wi-Fi name (SSID). An unrelated network with the same name can also cause the VPN to disconnect.
+- Traffic can travel outside the VPN during transitions. HappWiFi does not check server availability or block traffic when the VPN is down.
+- Android reports the system VPN state. Use only HAPP and keep HappWiFi inside the VPN if you use split tunneling.
+- Restart automation after a reboot, update or force stop. If monitoring stops unexpectedly, check your phone's background activity restrictions.
+- HappWiFi runs a foreground service and uses no Internet permission, analytics or location coordinates. The local log holds up to 200 events and may include home network names, timestamps, VPN state and screen lock status. You can clear the log. Remove private details before [reporting an issue](https://github.com/IgnatBrx/HappWiFi/issues). Never post subscription links.
 
-## Данные и разрешения
+## Compatibility
 
-Приложение работает локально, без разрешения INTERNET, аналитики и запроса координат. Служба Android отслеживает смену сети. В журнале хранятся до 200 событий, включая имена домашних сетей, время, состояние VPN и блокировки экрана. Журнал можно отключить и очистить. Перед публикацией скриншотов или скопированного текста удалите личные данные. Не отправляйте ссылки подписок в Issues.
+HappWiFi uses an unofficial HAPP widget command that may change between versions. An earlier build worked with HAPP 4.13.0 (`su.happ.proxyutility`), including while the screen was locked. The app also supports testing `com.happproxy`. See [AutoVPN Trigger](https://github.com/pathetixx/autovpn-trigger) for background on this approach.
 
-## Сборка и тестирование
+## Build and test on Windows
 
-На Windows установите JDK 17, Android SDK Platform 35 и Build Tools 35. Укажите папку SDK в переменной ANDROID_HOME или передайте её параметром.
+Install JDK 17, Android SDK Platform 35 and Build Tools 35. Set `ANDROID_HOME` to the SDK directory and run these commands from the project root in PowerShell.
 
 ```powershell
 javac --release 8 -encoding UTF-8 -d checks src/Rule.java src/History.java Test.java
@@ -51,10 +58,11 @@ java -ea -cp checks local.home.happwifi.Test
 .\build.ps1 -Sdk $env:ANDROID_HOME
 ```
 
-Сценарий собирает HappWiFi.apk и при первом запуске создаёт локальный ключ подписи. Храните local.p12 и local.pass отдельно от публичных файлов. Самостоятельная сборка подписана другим ключом и не устанавливается поверх опубликованной.
+The script creates `HappWiFi.apk` using the regular package name. On the first build it generates a local signing key. Keep `local.p12` and `local.pass` private and backed up. Android requires the original signing key for in-place updates.
 
-**SHA-256 опубликованного APK**
+## APK checksums
 
-```
-410569b0863daabfe8b47bd605727d778d949282eeff9646184644522a98b88a
-```
+| Version | SHA-256 |
+| --- | --- |
+| 1.1 preview | `c38c0840c0861e40aa4ac804aa57ef00ffeb52531ed02a07de7c755d6e446740` |
+| 1.0 | `410569b0863daabfe8b47bd605727d778d949282eeff9646184644522a98b88a` |
