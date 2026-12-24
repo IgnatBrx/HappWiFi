@@ -1,0 +1,20 @@
+# Local signing material
+*.p12
+*.pass
+*.jks
+*.keystore
+*.pem
+*.key
+*.idsig
+local.properties
+.env*
+# Build outputs
+obj/
+checks/
+*.class
+*.apk
+!download/HappWiFi-1.0.apk
+*.zip
+.idea/
+.gradle/
+*.log
