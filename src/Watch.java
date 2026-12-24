@@ -32,8 +32,13 @@ public class Watch extends Service {
         return p.equals(GP)||(p.equals(GH)&&pkg(c).equals(GH))?p:"";
     }
     static volatile boolean running,testing;
-    static String message="Слежение выключено";
-    static String state="Ожидание сети";
+    static int failure;
+    static int network;
+    static String homeName;
+    static String networkText(Context c){
+        if(network==0)return c.getString(R.string.wait_network);
+        return network==R.string.home_wifi?c.getString(network,homeName):c.getString(network);
+    }
     final Handler handler=new Handler(Looper.getMainLooper());
     final Rule rule=new Rule();
     ConnectivityManager cm;
@@ -41,7 +46,7 @@ public class Watch extends Service {
     long verifyAt;
     boolean expected;
     Boolean previousVpn;
-    String networkName, previousNetwork;
+    String previousNetwork;
     long sentAt;
     void record(String event){Journal.log(this,event);}
     static String homes(Context c){
@@ -79,14 +84,14 @@ public class Watch extends Service {
     public void onCreate(){
         super.onCreate();
         NotificationManager nm=getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("watch","Состояние",NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel("watch",getString(R.string.channel),NotificationManager.IMPORTANCE_LOW));
         PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,Main.class),PendingIntent.FLAG_IMMUTABLE);
         startForeground(1,new Notification.Builder(this,"watch").setSmallIcon(android.R.drawable.ic_menu_mylocation)
-          .setContentTitle("HappWiFi").setContentText("Контроль сети включён").setOngoing(true).setContentIntent(open).build());
+          .setContentTitle("HappWiFi").setContentText(getString(R.string.notification)).setOngoing(true).setContentIntent(open).build());
         SharedPreferences opts=getSharedPreferences("home",0);
         rule.delays(opts.getInt("enter",2500),opts.getInt("leave",5000));
-        running=true;record("Автоматика включена");
-        message="Наблюдаю за сетью";
+        network=0;failure=0;running=true;record(getString(R.string.started));
+
         cm=getSystemService(ConnectivityManager.class);
         callback=new ConnectivityManager.NetworkCallback(){
             public void onAvailable(Network n){wake();}
@@ -108,7 +113,9 @@ public class Watch extends Service {
         }
         String ssid=wifi?current(this):null;
         int z=Rule.network(wifi,mobile,ssid,homes(this));
-        networkName=History.network(z,wifi,ssid);
+        network=z==Rule.HOME?R.string.home_wifi:z==Rule.AWAY?
+            (wifi?R.string.other_wifi:R.string.mobile):(wifi?R.string.unknown_wifi:R.string.offline);
+        homeName=z==Rule.HOME?ssid:null;
         return z;
     }
     final Runnable tick=new Runnable(){
@@ -118,30 +125,29 @@ public class Watch extends Service {
                 long now=SystemClock.elapsedRealtime();
                 int z=zone();
                 boolean vpn=active(Watch.this);
-                state=networkName;
+                String networkName=networkText(Watch.this);
                 if(!networkName.equals(previousNetwork)){
                     record(networkName);previousNetwork=networkName;
                 }
-                if(previousVpn==null)record(vpn?"При запуске VPN включён":"При запуске VPN выключен");
-                else if(previousVpn!=vpn && verifyAt==0) record(vpn?"VPN включён без команды автоматики":"VPN отключён без команды автоматики");
+                if(previousVpn==null)record(vpn?getString(R.string.initial_on):getString(R.string.initial_off));
+                else if(previousVpn!=vpn && verifyAt==0) record(vpn?getString(R.string.external_on):getString(R.string.external_off));
                 previousVpn=vpn;
                 if(verifyAt>0){
-                    if(vpn==expected){message=vpn?"VPN включён":"VPN отключён";record(message+" · через "+((now-sentAt)/1000.0)+" с после команды");verifyAt=0;}
-                    else if(now>=verifyAt){message="HAPP не подтвердил переключение. Контроль остановлен.";record(message);stopSelf();return;}
+                    if(vpn==expected){record(getString(vpn?R.string.confirm_on:R.string.confirm_off,(now-sentAt)/1000.0));verifyAt=0;}
+                    else if(now>=verifyAt){failure=R.string.no_reply;record(getString(failure));stopSelf();return;}
                 }
                 if(verifyAt==0 && rule.command(z,vpn,now)){
-                    if(z!=zone() || !send(Watch.this,vpn)){message="Состояние изменилось или HAPP недоступен. Контроль остановлен.";record(message);stopSelf();return;}
+                    if(z!=zone() || !send(Watch.this,vpn)){failure=R.string.changed;record(getString(failure));stopSelf();return;}
                     sentAt=now;expected=!vpn;verifyAt=now+12000;
-                    record(expected?"HAPP · отправлена команда включения VPN":"HAPP · отправлена команда отключения VPN");message="Проверяю состояние VPN…";
+                    record(expected?getString(R.string.command_on):getString(R.string.command_off));
                 }
                 handler.postDelayed(this,verifyAt>0?800:rule.settling()?500:15000);
-            }catch(SecurityException e){message="Проверь доступ к геопозиции";record(message);stopSelf();}
+            }catch(SecurityException e){failure=R.string.location_lost;record(getString(failure));stopSelf();}
         }
     };
     public void onDestroy(){
-        record("Автоматика остановлена");running=false;state="Контроль остановлен";
+        record(getString(R.string.service_stopped));running=false;network=0;homeName=null;
         if(callback!=null)cm.unregisterNetworkCallback(callback);
         handler.removeCallbacksAndMessages(null);super.onDestroy();
     }
 }
-

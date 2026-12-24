@@ -15,7 +15,7 @@ final class Journal {
         boolean awake=c.getSystemService(PowerManager.class).isInteractive();
         boolean locked=c.getSystemService(KeyguardManager.class).isDeviceLocked();
         String time=new SimpleDateFormat("dd.MM  HH:mm:ss",Locale.ROOT).format(new Date());
-        String value=History.add(p.getString("log",""),time,awake,locked,event);
+        String value=History.add(p.getString("log",""),time,c.getString(awake?R.string.awake:R.string.asleep),c.getString(locked?R.string.locked:R.string.unlocked),event);
         p.edit().putString("log",value).apply();
     }
     static void show(Activity a){
@@ -35,12 +35,12 @@ final class Journal {
             }
         };
         list.setBackgroundColor(0xff101c28);list.setAdapter(rows);
-        AlertDialog d=new AlertDialog.Builder(a).setTitle("Журнал событий").setView(list)
-            .setPositiveButton("Закрыть",null).setNeutralButton("Копировать",null).setNegativeButton("Очистить",null).create();
+        AlertDialog d=new AlertDialog.Builder(a).setTitle(a.getString(R.string.events)).setView(list)
+            .setPositiveButton(a.getString(R.string.close_log),null).setNeutralButton(a.getString(R.string.copy),null).setNegativeButton(a.getString(R.string.clear),null).create();
         Runnable update=()->{
             String log=p.getString("log","");
             rows.setNotifyOnChange(false);rows.clear();
-            if(log.isEmpty())rows.add("Пока нет событий. Включи автоматику, чтобы начать запись.");
+            if(log.isEmpty())rows.add(a.getString(R.string.empty_log));
             else rows.addAll(log.split("\n"));
             rows.notifyDataSetChanged();
             d.getButton(-3).setEnabled(!log.isEmpty());d.getButton(-2).setEnabled(!log.isEmpty());
@@ -50,11 +50,10 @@ final class Journal {
         d.show();
         d.getButton(-3).setOnClickListener(v->{
             a.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("HappWiFi",p.getString("log","")));
-            Toast.makeText(a,"Журнал скопирован",Toast.LENGTH_SHORT).show();
+            Toast.makeText(a,a.getString(R.string.copied),Toast.LENGTH_SHORT).show();
         });
-        d.getButton(-2).setOnClickListener(v->new AlertDialog.Builder(a).setMessage("Удалить все записи журнала?")
-            .setNegativeButton("Отмена",null).setPositiveButton("Удалить",(x,w)->p.edit().remove("log").apply()).show());
+        d.getButton(-2).setOnClickListener(v->new AlertDialog.Builder(a).setMessage(a.getString(R.string.erase_log))
+            .setNegativeButton(a.getString(R.string.cancel),null).setPositiveButton(a.getString(R.string.delete),(x,w)->p.edit().remove("log").apply()).show());
         p.registerOnSharedPreferenceChangeListener(listener);update.run();
     }
 }
-

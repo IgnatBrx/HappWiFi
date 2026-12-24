@@ -1,0 +1,39 @@
+name: Android preview
+on:
+  push:
+    branches: [ui-1.1]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test rules and build a separate preview APK
+        run: |
+          set -eu
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p obj/{gen,classes,dex}
+          javac --release 8 -encoding UTF-8 -d checks src/Rule.java src/History.java Test.java
+          java -ea -cp checks local.home.happwifi.Test
+          aapt2 compile --dir res -o obj/res.zip
+          aapt2 link obj/res.zip -I "$API" --manifest AndroidManifest.xml --java obj/gen --rename-manifest-package local.home.happwifi.preview -o obj/base.apk
+          javac --release 8 -encoding UTF-8 -classpath "$API" -d obj/classes src/*.java obj/gen/local/home/happwifi/R.java
+          jar cf obj/app.jar -C obj/classes .
+          d8 --min-api 31 --lib "$API" --output obj/dex obj/app.jar
+          jar uf obj/base.apk -C obj/dex classes.dex
+          zipalign -f 4 obj/base.apk obj/aligned.apk
+          keytool -genkeypair -keystore obj/preview.p12 -alias preview -keyalg RSA -keysize 3072 -validity 365 -dname "CN=HappWiFi Preview" -storepass changeit
+          apksigner sign --ks obj/preview.p12 --ks-pass pass:changeit --out HappWiFi-preview.apk obj/aligned.apk
+          apksigner verify --verbose HappWiFi-preview.apk
+          sha256sum HappWiFi-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HappWiFi-preview
+          path: HappWiFi-preview.apk
+          retention-days: 7
