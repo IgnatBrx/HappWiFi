@@ -1,7 +1,7 @@
 name: Android preview
 on:
   push:
-    branches: [ui-1.1]
+    branches: [mobile-fallback]
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,9 @@ jobs:
           mkdir -p obj/{gen,classes,dex}
           javac --release 8 -encoding UTF-8 -d checks src/Rule.java src/History.java Test.java
           java -ea -cp checks local.home.happwifi.Test
+          sed -i 's/android:label="HappWiFi"/android:label="HappWiFi 1.2"/' AndroidManifest.xml
           aapt2 compile --dir res -o obj/res.zip
-          aapt2 link obj/res.zip -I "$API" --manifest AndroidManifest.xml --java obj/gen --rename-manifest-package local.home.happwifi.preview -o obj/base.apk
+          aapt2 link obj/res.zip -I "$API" --manifest AndroidManifest.xml --java obj/gen --rename-manifest-package local.home.happwifi.preview12 -o obj/base.apk
           javac --release 8 -encoding UTF-8 -classpath "$API" -d obj/classes src/*.java obj/gen/local/home/happwifi/R.java
           jar cf obj/app.jar -C obj/classes .
           d8 --min-api 31 --lib "$API" --output obj/dex obj/app.jar
@@ -37,3 +38,4 @@ jobs:
           name: HappWiFi-preview
           path: HappWiFi-preview.apk
           retention-days: 7
+

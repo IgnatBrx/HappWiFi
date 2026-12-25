@@ -77,4 +77,6 @@
   <string name="asleep">screen off</string>
   <string name="locked">locked</string>
   <string name="unlocked">unlocked</string>
+  <string name="fallback_mobile">Mobile data · Wi-Fi still connected</string>
+  <string name="route_pending">Waiting for a confirmed route</string>
 </resources>

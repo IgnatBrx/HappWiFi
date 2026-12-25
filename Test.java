@@ -62,6 +62,29 @@ class Test {
   assert !custom.command(AWAY,false,11000);
   assert custom.command(AWAY,false,14000);
   assert network(true,false,"Example","")==AWAY;
-  System.out.println("52 checks passed");
+  assert route(false,true,false,true,true)==CELL;
+  assert route(false,true,false,false,true)==CELL;
+  assert route(true,false,false,true,true)==WIFI;
+  assert route(true,false,false,false,true)==UNKNOWN;
+  assert route(false,false,false,true,true)==UNKNOWN;
+  assert route(false,true,true,true,true)==CELL;
+  assert route(true,false,true,true,true)==WIFI;
+  assert route(true,true,true,true,true)==UNKNOWN;
+  assert route(false,false,true,true,true)==UNKNOWN;
+  assert route(false,false,true,true,false)==WIFI;
+  assert route(false,false,true,false,true)==CELL;
+  assert route(true,false,true,false,true)==CELL;
+  Rule handover=new Rule();
+  assert !handover.command(HOME,false,0);
+  assert !handover.command(HOME,false,2500);
+  assert !handover.command(AWAY,false,3000);
+  assert !handover.command(HOME,false,7000);
+  assert !handover.command(AWAY,false,8000);
+  assert handover.command(AWAY,false,13000);
+  assert !handover.command(AWAY,true,14000);
+  assert !handover.command(UNKNOWN,true,15000);
+  assert !handover.command(HOME,true,16000);
+  assert handover.command(HOME,true,18500);
+  System.out.println("All checks passed");
  }
 }

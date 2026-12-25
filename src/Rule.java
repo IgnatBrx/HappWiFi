@@ -15,6 +15,16 @@ final class Rule {
         for(String known:home.split("\n")) if(ssid.equals(known)) return HOME;
         return AWAY;
     }
+    static final int WIFI=1, CELL=2;
+    // A connected Wi-Fi radio may be idle while Android routes traffic over cellular.
+    static int route(boolean defaultWifi, boolean defaultCell, boolean vpn,
+                     boolean validWifi, boolean validCell) {
+        if(defaultCell && !defaultWifi) return CELL;
+        if(defaultWifi && !defaultCell && validWifi) return WIFI;
+        if(vpn && !defaultCell && !defaultWifi && validWifi && !validCell) return WIFI;
+        if(vpn && !validWifi && validCell) return CELL;
+        return UNKNOWN;
+    }
     boolean command(int zone,boolean vpn,long now){
         if(zone!=candidate){candidate=zone;since=now;}
         if(zone==UNKNOWN||zone==handled||now-since<(zone==HOME?enter:leave))return false;

@@ -77,4 +77,6 @@
   <string name="asleep">экран погашен</string>
   <string name="locked">заблокирован</string>
   <string name="unlocked">разблокирован</string>
+  <string name="fallback_mobile">Мобильная сеть · Wi-Fi подключён</string>
+  <string name="route_pending">Жду подтверждения сети</string>
 </resources>

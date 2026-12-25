@@ -42,7 +42,7 @@ public class Watch extends Service {
     final Handler handler=new Handler(Looper.getMainLooper());
     final Rule rule=new Rule();
     ConnectivityManager cm;
-    ConnectivityManager.NetworkCallback callback;
+    ConnectivityManager.NetworkCallback callback, defaultCallback;
     long verifyAt;
     boolean expected;
     Boolean previousVpn;
@@ -100,21 +100,47 @@ public class Watch extends Service {
             void wake(){handler.removeCallbacks(tick);handler.post(tick);}
         };
         cm.registerNetworkCallback(new NetworkRequest.Builder().clearCapabilities().addCapability(NET_CAPABILITY_INTERNET).build(),callback,handler);
+        defaultCallback=new ConnectivityManager.NetworkCallback(){
+            public void onAvailable(Network n){wake();}
+            public void onLost(Network n){wake();}
+            public void onCapabilitiesChanged(Network n,NetworkCapabilities c){wake();}
+            void wake(){handler.removeCallbacks(tick);handler.post(tick);}
+        };
+        cm.registerDefaultNetworkCallback(defaultCallback,handler);
         handler.post(tick);
     }
     public int onStartCommand(Intent i,int flags,int id){return START_NOT_STICKY;}
     int zone(){
-        boolean wifi=false,mobile=false;
+        Network selected=cm.getActiveNetwork();
+        NetworkCapabilities d=selected==null?null:cm.getNetworkCapabilities(selected);
+        homeName=null;
+        if(d==null || !d.hasCapability(NET_CAPABILITY_INTERNET)){
+            network=R.string.offline;
+            return Rule.UNKNOWN;
+        }
+        boolean vpn=d.hasTransport(TRANSPORT_VPN);
+        boolean wifiPresent=false,validWifi=false,validCell=false;
         for(Network n:cm.getAllNetworks()){
             NetworkCapabilities c=cm.getNetworkCapabilities(n);
             if(c==null||c.hasTransport(TRANSPORT_VPN)||!c.hasCapability(NET_CAPABILITY_INTERNET))continue;
-            wifi|=c.hasTransport(TRANSPORT_WIFI);
-            mobile|=c.hasTransport(TRANSPORT_CELLULAR);
+            wifiPresent|=c.hasTransport(TRANSPORT_WIFI);
+            if(!c.hasCapability(NET_CAPABILITY_VALIDATED))continue;
+            validWifi|=c.hasTransport(TRANSPORT_WIFI) && (vpn || n.equals(selected));
+            validCell|=c.hasTransport(TRANSPORT_CELLULAR);
         }
-        String ssid=wifi?current(this):null;
-        int z=Rule.network(wifi,mobile,ssid,homes(this));
-        network=z==Rule.HOME?R.string.home_wifi:z==Rule.AWAY?
-            (wifi?R.string.other_wifi:R.string.mobile):(wifi?R.string.unknown_wifi:R.string.offline);
+        int route=Rule.route(d.hasTransport(TRANSPORT_WIFI),d.hasTransport(TRANSPORT_CELLULAR),
+                             vpn,validWifi,validCell);
+        if(route==Rule.CELL){
+            network=wifiPresent?R.string.fallback_mobile:R.string.mobile;
+            return Rule.AWAY;
+        }
+        if(route!=Rule.WIFI){
+            network=R.string.route_pending;
+            return Rule.UNKNOWN;
+        }
+        String ssid=current(this);
+        int z=Rule.network(true,false,ssid,homes(this));
+        network=z==Rule.HOME?R.string.home_wifi:z==Rule.AWAY?R.string.other_wifi:R.string.unknown_wifi;
         homeName=z==Rule.HOME?ssid:null;
         return z;
     }
@@ -147,6 +173,7 @@ public class Watch extends Service {
     };
     public void onDestroy(){
         record(getString(R.string.service_stopped));running=false;network=0;homeName=null;
+        if(defaultCallback!=null)cm.unregisterNetworkCallback(defaultCallback);
         if(callback!=null)cm.unregisterNetworkCallback(callback);
         handler.removeCallbacksAndMessages(null);super.onDestroy();
     }
