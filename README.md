@@ -10,12 +10,13 @@ You need Android 12 or later and [HAPP](https://happ.info/) with a working conne
 
 | Build | Interface | Installation |
 | --- | --- | --- |
+| [1.2 preview APK](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.2-preview.apk) | English and Russian, automatic | Separate app named **HappWiFi 1.2** with mobile fallback support |
 | [1.1 preview APK](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.1-preview.apk) | English and Russian, selected automatically by Android | Installs separately with its own settings |
 | [1.0 APK](https://github.com/IgnatBrx/HappWiFi/raw/refs/heads/main/download/HappWiFi-1.0.apk) | Russian | Previous release |
 
-**Turn off automation in the old app before using the preview.** Both apps have the same launcher name. Open the preview directly from the installer. You can recognize it by the single automation button and the Home networks row. The preview uses a separate package and a temporary signing key.
+**Run automation in only one version at a time.** Each preview has a separate package, temporary signing key and independent settings. Add your home networks again after installation.
 
-## Set up version 1.1
+## Set up version 1.2
 
 1. Connect to your home Wi-Fi and turn on the VPN manually in HAPP.
 2. Open **Home networks**. Tap **+ Current** or type one Wi-Fi name per line. If your router uses different names for each band, add both. Tap **Save**.
@@ -29,10 +30,13 @@ The badge shows whether automation is running. The card shows the VPN state repo
 
 | Network change | Default behavior |
 | --- | --- |
-| Join a saved home network | Turn VPN off after 2.5 seconds |
+| Join a saved home network with validated Internet access | Turn VPN off after 2.5 seconds |
 | Switch to mobile data or another Wi-Fi network outside the home list | Turn VPN on after 5 seconds |
 | Switch between saved home networks | Keep the current VPN state |
+| Android switches to mobile data while Wi-Fi remains connected | Turn VPN on after 5 seconds |
 | Lose connectivity or encounter an unreadable Wi-Fi name | Send no command |
+
+Version 1.2 checks the default network reported by Android. If a VPN reports both Wi-Fi and cellular transports and the route is unclear, the app waits before disconnecting. Hold the status card to check for **Mobile data · Wi-Fi still connected** in the log.
 
 A manual change stays in effect until you cross the home network boundary or restart automation. If the VPN state does not change within 12 seconds of a command, automation stops to avoid repeated toggles.
 
@@ -64,5 +68,6 @@ The script creates `HappWiFi.apk` using the regular package name. On the first b
 
 | Version | SHA-256 |
 | --- | --- |
+| 1.2 preview | `a424bc42e0688b84b3d7df5c11790f94ea0ac0465d540bf9d1161cee987a218d` |
 | 1.1 preview | `c38c0840c0861e40aa4ac804aa57ef00ffeb52531ed02a07de7c755d6e446740` |
 | 1.0 | `410569b0863daabfe8b47bd605727d778d949282eeff9646184644522a98b88a` |

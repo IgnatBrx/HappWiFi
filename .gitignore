@@ -19,3 +19,4 @@ checks/
 .gradle/
 *.log
 !download/HappWiFi-1.1-preview.apk
+!download/HappWiFi-1.2-preview.apk
